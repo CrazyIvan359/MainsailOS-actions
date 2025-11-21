@@ -8,11 +8,11 @@ inputs:
   custompios-repository:
     description: 'Repository for CustomPiOS'
     required: false
-    default: 'guysoft/CustomPiOS'
+    default: 'CrazyIvan359/CustomPiOS'
   custompios-ref:
     description: 'Branch / Tag / SHA to checkout CustomPiOS'
     required: false
-    default: 'devel'
+    default: 'x86'
   build-ref:
     description: 'Branch / Tag / SHA to checkout Build repo'
     required: false
@@ -53,32 +53,32 @@ runs:
         IFS='/' read -r -a array <<< "${{ inputs.config }}"
         TYPE=${array[0]}
         SBC=${array[1]}
-        
+
         echo "TYPE=${TYPE}" >> $GITHUB_OUTPUT
         echo "SBC=${SBC}" >> $GITHUB_OUTPUT
-        
+
         GENERIC_FILE="./repository/config/default"
         if [[ -f "$GENERIC_FILE" ]]; then
           cat "${GENERIC_FILE}" >> ./repository/src/config
         fi
-        
+
         TYPE_FILE="./repository/config/${TYPE}/default"
         if [[ -f "$TYPE_FILE" ]]; then
           cat "${TYPE_FILE}" >> ./repository/src/config
         fi
-        
+
         SBC_FILE="./repository/config/${TYPE}/${SBC}"
         if [[ -f "$SBC_FILE" ]]; then
           cat "${SBC_FILE}" >> ./repository/src/config
         fi
-        
+
         source ./repository/src/config
-        
+
         echo $DOWNLOAD_URL_CHECKSUM
         echo $DOWNLOAD_URL_IMAGE
         echo $MODULES
         echo $(cat ./repository/src/config)
-        
+
         echo "DOWNLOAD_URL_CHECKSUM=${DOWNLOAD_URL_CHECKSUM}" >> $GITHUB_OUTPUT
         echo "DOWNLOAD_URL_IMAGE=${DOWNLOAD_URL_IMAGE}" >> $GITHUB_OUTPUT
         echo "MODULES=${MODULES}" >> $GITHUB_OUTPUT
@@ -92,7 +92,7 @@ runs:
         wget -O ${FILENAME} ${{ steps.config.outputs.DOWNLOAD_URL_CHECKSUM }}
         FILE_CONTENT=$(head -n 1 $FILENAME)
         CHECKSUM=$(echo $FILE_CONTENT | cut -d' ' -f1)
-        
+
         echo "CHECKSUM=${CHECKSUM}" >> $GITHUB_OUTPUT
         echo "FILENAME=${FILENAME}" >> $GITHUB_OUTPUT
 
